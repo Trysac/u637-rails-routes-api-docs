@@ -32,6 +32,10 @@ ruby scripts/check.rb    # every gate, as CI and the factory run it
 
 ## Layout
 
+`spec/support/shop_app.rb` is a real Rails application, with its controllers in `spec/support/app`.
+`spec/support/reference.rb` builds a reference for one controller written in the example.
+`spec/readme_spec.rb` runs the examples of the README in a new application.
+
 Specs live in `spec/`, mirroring `lib/` (`spec/trysac/rails_routes_api_docs/*_spec.rb`), and start with
 `require "spec_helper"`. Fixtures and golden files go in `spec/fixtures/` (read them with
 `File.join(__dir__, "fixtures", ...)` relative to the spec).
