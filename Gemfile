@@ -12,5 +12,6 @@ group :development do
   gem "rubocop", "~> 1.81"
   gem "rubocop-rspec", "~> 3.7"
   gem "simplecov", "~> 1.4"
+  gem "tzinfo-data"
   gem "yard", "~> 0.9"
 end

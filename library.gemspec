@@ -26,4 +26,6 @@ Gem::Specification.new do |spec|
 
   spec.files = Dir["lib/**/*.rb", "CHANGELOG.md", "LICENSE", "README.md"]
   spec.require_paths = ["lib"]
+
+  spec.add_dependency "rails", ">=8.1", "<9"
 end

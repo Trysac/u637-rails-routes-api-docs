@@ -1,49 +1,162 @@
 # rails-routes-api-docs
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/u637-rails-routes-api-docs/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/u637-rails-routes-api-docs/actions/workflows/ci.yml)
+Writes an OpenAPI 3.1 document and a Markdown page from the routes of a Rails application and the comments above
+its controller actions. The routes say which paths exist, so the reference cannot list one that does not, and it
+names every action that nobody has described.
 
-Builds OpenAPI 3.1 and Markdown reference pages from the routes of a Rails application and comments above controller actions
+It reads the application in memory and writes two files. It opens no network connection.
 
-## Problem
+## Installation
 
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
-
-## Install
+The gem is not on RubyGems. Add it to the `Gemfile` from the repository, with Ruby 4.0 or later:
 
 ```ruby
 # Gemfile
-gem "u637-rails-routes-api-docs"
+gem "u637-rails-routes-api-docs",
+    git: "https://github.com/Trysac/u637-rails-routes-api-docs",
+    require: "trysac/rails_routes_api_docs"
 ```
 
-Until it is published on RubyGems, point the Gemfile at a release tag:
-`gem "u637-rails-routes-api-docs", git: "https://github.com/Trysac/u637-rails-routes-api-docs", tag: "v0.1.0"`. Requires Ruby 4.0 or newer. No
-dependencies outside the Ruby standard library.
+Then run `bundle install`.
 
 ## Usage
 
+Write a comment above each action:
+
 ```ruby
-require "trysac/rails_routes_api_docs"
+# app/controllers/users_controller.rb
+class UsersController < ApplicationController
+  # @schema User {id: Integer, name: String?}
 
-# normalize trims surrounding whitespace and lower-cases the text.
-Trysac::RailsRoutesApiDocs::Text.normalize("  Hello World ") # => "hello world"
+  # Lists users.
+  #
+  # The newest user comes first.
+  #
+  # @param page [Integer] page number
+  # @response 200 [Array<User>] one page of users
+  def index
+    render json: []
+  end
 
-# Blank input is rejected explicitly instead of returning an empty string.
-Trysac::RailsRoutesApiDocs::Text.normalize("   ") # raises Trysac::RailsRoutesApiDocs::BlankInputError ("input is blank")
+  # Returns one user.
+  # @response 200 [User] the user
+  # @response 404 not found
+  def show
+    head :not_found
+  end
+
+  def destroy
+    head :no_content
+  end
+end
 ```
 
-## Documentation
+Change the defaults if you need to:
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+```ruby
+# config/initializers/api_docs.rb
+Trysac::RailsRoutesApiDocs.configure do |config|
+  config.info_title = "Shop API"
+  config.info_version = "2.1"
+  config.server_url = "https://api.example.com"
+end
+```
+
+Run the task:
+
+```bash
+bundle exec rake api_docs:generate
+```
+
+With `resources :users, only: [:index, :show, :destroy]` in the routes, it writes `doc/openapi.json` and
+`doc/API.md`, and it shows in the error output what is missing:
+
+```text
+undocumented: users#destroy
+```
+
+The same document is available in Ruby:
+
+```ruby
+# reference.rb
+document = Trysac::RailsRoutesApiDocs.generate
+
+puts document.openapi["paths"].keys
+puts document.undocumented
+puts document.warnings
+File.write("reference.json", document.to_json)
+File.write("reference.md", document.to_markdown)
+```
+
+It prints:
+
+```text
+/users
+/users/{id}
+users#destroy
+```
+
+## Comments
+
+| Comment | Result |
+|---|---|
+| Text | The first paragraph is the `summary`, the others are the `description` |
+| `@param page [Integer] page number` | A query parameter, or the details of a path parameter with that name |
+| `@response 200 [User] the user` | A response with a JSON body |
+| `@response 404 not found` | A response without a body |
+| `@schema User {id: Integer, name: String?}` | A schema that any controller can name; `?` marks a property that may be absent |
+
+- A tag continues on the next line when that line has two more spaces.
+- The types are `Integer`, `Number`, `Float`, `String`, `Boolean`, `Object`, `Date`, `DateTime`, `Array<...>` and the
+  names declared with `@schema`.
+- `@schema` can be anywhere in the file of a controller that has a route.
+- An unknown type, an unknown tag or a tag that is not well written gives a warning with its file and line. The rest
+  of the document is still written, and nothing is guessed.
+- A comment is also found when the action is inherited or comes from a concern.
+
+## Routes
+
+- Path parameters are always `required`, and `(.:format)` is left out.
+- An optional segment gives two paths: `reports(/:year)` becomes `/reports` and `/reports/{year}`.
+- Redirects, mounted engines, other Rack applications and the routes of Rails itself are left out.
+
+## Rules of the document
+
+- `openapi` is `3.1.0`.
+- Every path starts with `/`.
+- Every `$ref` names a schema that exists.
+- Every `operationId` is unique.
+- Two runs over the same application write the same bytes.
+
+## Configuration
+
+| Setting | Default | Use |
+|---|---|---|
+| `strict` | `false` | With `true`, an action with no description ends the task with code `1` and nothing is written |
+| `output_dir` | `"doc"` | The folder of the two files, relative to the root of the application |
+| `info_title` | `"API reference"` | The title of the document |
+| `info_version` | `"1.0"` | The version of your API |
+| `info_description` | none | The text under the title |
+| `server_url` | none | The address of the API |
+
+In Ruby, `generate(strict: true)` raises `Trysac::RailsRoutesApiDocs::UndocumentedActionError`, which lists every
+undocumented action.
+
+## Limits
+
+It does not read serializers, guess types from the code, serve a web page or describe authentication.
 
 ## How to verify
 
-Run `make ci` from the repository root. It runs the same gate as the factory and CI, and it must pass before a pull request.
+```bash
+bundle install
+bundle exec rspec
+ruby scripts/check.rb
+```
+
+The specs load a real Rails application, and one of them runs the examples of this page as they are written. The last
+command also runs the style, security and documentation checks.
 
 ## License
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+[MIT](LICENSE).

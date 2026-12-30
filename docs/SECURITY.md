@@ -2,9 +2,12 @@
 
 ## Threat model
 
-The gem `u637-rails-routes-api-docs` is a pure library without I/O. The main risks are:
+The gem `u637-rails-routes-api-docs` reads the routes and the controller files of the
+application that loads it, and writes two files in the configured folder. It opens no network connection and evaluates
+no code from the comments. The generated files show the paths and the comments of every action: review them before you
+publish them. The main risks are:
 
-- **Supply chain**: a compromised gem or CI action. Mitigation: standard library only, every gem
+- **Supply chain**: a compromised gem or CI action. Mitigation: Rails is the only runtime dependency, every gem
   pinned by the committed `Gemfile.lock` (frozen installs), bundler-audit (the Ruby Advisory
   Database) and OSV-Scanner over `Gemfile.lock` in the gates, Dependabot weekly updates, actions
   pinned by commit SHA, minimal workflow permissions, MFA required to publish

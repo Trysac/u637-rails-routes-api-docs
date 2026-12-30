@@ -1,7 +1,7 @@
 # rails-routes-api-docs
 
-> Builds OpenAPI 3.1 and Markdown reference pages from the routes of a Rails application and comments above controller actions Gem `u637-rails-routes-api-docs`, module `Trysac::RailsRoutesApiDocs`, MIT licensed, Ruby >= 4.0,
-> standard library only.
+> Builds OpenAPI 3.1 and Markdown reference pages from the routes of a Rails application and comments above controller actions. Gem `u637-rails-routes-api-docs`, module `Trysac::RailsRoutesApiDocs`, MIT licensed, Ruby >= 4.0,
+> Rails is the only runtime dependency.
 
 ## Docs
 
