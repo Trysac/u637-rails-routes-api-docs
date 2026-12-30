@@ -1,0 +1,1 @@
+{"lang": "ruby", "package": "u637-rails-routes-api-docs", "commands": {"install": [["bundle", "install"]], "check": [["ruby", "scripts/check.rb"]]}}

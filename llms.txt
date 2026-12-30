@@ -1,0 +1,16 @@
+# rails-routes-api-docs
+
+> Builds OpenAPI 3.1 and Markdown reference pages from the routes of a Rails application and comments above controller actions Gem `u637-rails-routes-api-docs`, module `Trysac::RailsRoutesApiDocs`, MIT licensed, Ruby >= 4.0,
+> standard library only.
+
+## Docs
+
+- [README](README.md): problem, install, usage example
+- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
+- [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
+- [Testing](docs/TESTING.md): how to run and extend the specs
+
+## Optional
+
+- [Stack](docs/STACK.md): tools used and discarded
+- [Changelog](CHANGELOG.md): release history
